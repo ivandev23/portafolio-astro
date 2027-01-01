@@ -9,7 +9,6 @@ const links: [string, Key][] = [['inicio', 'nav.inicio'], ['sobre-mi', 'nav.sobr
     {links.map(([id, key]) => <a href={`#${id}`} data-i18n={key}>{t(key)}</a>)}
   </nav>
   <div class="nav-tools">
-    <a class="tool tool-text formal" href="https://ivandev23.github.io/Portafolio/" data-i18n="nav.formal">{t('nav.formal')}</a>
     <button class="tool tool-text" id="lang" type="button" aria-label={t('ui.lang')} data-i18n-label="ui.lang">EN</button>
     <button class="tool fs" id="fs" type="button" aria-label={t('ui.fsEnter')} data-i18n-label="ui.fsEnter"><Icon name="expand" /></button>
     <button class="tool tool-solid" id="theme" type="button" aria-label={t('ui.theme')} data-i18n-label="ui.theme"><Icon name="moon" class="moon" /><Icon name="sun" class="sun" /></button>
