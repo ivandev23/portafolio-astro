@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../data/i18n';
+const stats = [[2, 'stats.s1'], [15, 'stats.s2'], [12, 'stats.s3'], [22, 'stats.s4']] as const;
+const list = ['about.l1', 'about.l2', 'about.l3', 'about.l4'] as const;
+---
+<section id="sobre-mi" class="section">
+  <div class="split">
+    <h2 class="title reveal" data-i18n="about.title">{t('about.title')}</h2>
+    <div class="prose reveal">
+      <p data-i18n="about.p1">{t('about.p1')}</p>
+      <p data-i18n="about.p2">{t('about.p2')}</p>
+      <ul class="checks">{list.map((k) => <li><Icon name="check" /><span data-i18n={k}>{t(k)}</span></li>)}</ul>
+    </div>
+  </div>
+  <div class="stats">
+    {stats.map(([v, k]) => <div class="stat reveal invert-hover"><strong data-count={v}>{v}+</strong><span data-i18n={k}>{t(k)}</span></div>)}
+  </div>
+</section>

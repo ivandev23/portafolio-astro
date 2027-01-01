@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../data/i18n';
+import { asset } from '../data/url';
+const lines = ['Ivan David', 'Mejía Méndez'];
+let n = 0;
+---
+<section class="hero" id="inicio">
+  <div class="hero-copy">
+    <h1 aria-label="Ivan David Mejía Méndez">
+      {lines.map((line) => (
+        <span class="line" aria-hidden="true">
+          {line.split(' ').map((w) => <span class="word">{[...w].map((c) => <span class="ch" style={`--i:${n++}`}>{c}</span>)}</span>)}
+        </span>
+      ))}
+    </h1>
+    <p class="hero-role" data-i18n="hero.role">{t('hero.role')}</p>
+    <p class="hero-build"><span data-i18n="hero.buildWith">{t('hero.buildWith')}</span> <strong id="rotator">C# / .NET</strong></p>
+    <p class="hero-sub" data-i18n="hero.sub">{t('hero.sub')}</p>
+    <div class="actions">
+      <a class="btn btn-solid magnetic" href="#proyectos"><span data-i18n="hero.cta2">{t('hero.cta2')}</span><Icon name="arrow" /></a>
+      <a class="btn magnetic" href="#contacto"><span data-i18n="hero.cta1">{t('hero.cta1')}</span><Icon name="mail" /></a>
+    </div>
+  </div>
+  <div class="stage" id="avatar">
+    <div class="plane plane-a"></div>
+    <div class="plane plane-b"></div>
+    <div class="handle" aria-hidden="true">ivandev23</div>
+    <img src={asset('img/ivanastro.webp')} alt="Avatar de ivandev23 sosteniendo un libro de C#" width="1274" height="1236" fetchpriority="high" />
+  </div>
+</section>

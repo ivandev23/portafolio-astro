@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../data/i18n';
+---
+<section id="contacto" class="section contact">
+  <h2 class="giant reveal" data-i18n="contact.title">{t('contact.title')}</h2>
+  <p class="lead" data-i18n="contact.sub">{t('contact.sub')}</p>
+  <div class="actions">
+    <a class="btn btn-solid magnetic" href="mailto:ivandavidmejiamendez@gmail.com"><span data-i18n="contact.write">{t('contact.write')}</span><Icon name="mail" /></a>
+    <a class="btn magnetic" href="https://github.com/ivandev23" target="_blank" rel="noopener noreferrer"><span data-i18n="contact.gh">{t('contact.gh')}</span><Icon name="github" /></a>
+    <a class="btn magnetic" href="https://www.linkedin.com/in/ivandev23" target="_blank" rel="noopener noreferrer"><span data-i18n="contact.li">{t('contact.li')}</span><Icon name="linkedin" /></a>
+  </div>
+</section>
+<footer class="footer">
+  <p>© {new Date().getFullYear()} Ivan Mejía. <span data-i18n="footer.rights">{t('footer.rights')}</span></p>
+  <p class="status"><i></i><span data-i18n="footer.status">{t('footer.status')}</span></p>
+</footer>

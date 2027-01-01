@@ -1,0 +1,71 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../data/i18n';
+import { projects, type Category } from '../data/projects';
+import { asset } from '../data/url';
+const filters: ['all' | Category, string][] = [['all', t('filter.all')], ['js', 'JavaScript / TypeScript'], ['dotnet', 'C# / .NET'], ['python', 'Python']];
+const count = (f: 'all' | Category) => projects.filter((p) => f === 'all' || p.cats.includes(f)).length;
+---
+<section id="proyectos" class="section slider-section">
+  <header class="head">
+    <h2 class="title reveal" data-i18n="projects.title">{t('projects.title')}</h2>
+    <p class="lead" data-i18n="projects.sub">{t('projects.sub')}</p>
+  </header>
+  <div class="filters" role="group" aria-label={t('filter.aria')} data-i18n-label="filter.aria">
+    {filters.map(([f, label]) => (
+      <button type="button" class="filter" data-filter={f} aria-pressed={f === 'all' ? 'true' : 'false'}>
+        <span data-i18n={f === 'all' ? 'filter.all' : undefined}>{label}</span><em>{count(f)}</em>
+      </button>
+    ))}
+  </div>
+
+  <div class="s3d" id="s3d" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Slider3D">
+    {projects.map((p) => (
+      <article class="slide" data-cats={p.cats.join(' ')} data-url={p.url} data-embed={String(p.embed)}>
+        <img src={asset(`img/${p.id}.webp`)} alt={p.title} draggable="false" loading="lazy" decoding="async" />
+        <span class="mirror" aria-hidden="true"><img src={asset(`img/${p.id}.webp`)} alt="" draggable="false" loading="lazy" decoding="async" /></span>
+      </article>
+    ))}
+  </div>
+
+  <div class="s3d-bar">
+    <button type="button" class="btn btn-solid square" id="prev" aria-label="Anterior / Previous"><Icon name="left" /></button>
+    <div class="ticks" id="ticks"></div>
+    <button type="button" class="btn btn-solid square" id="next" aria-label="Siguiente / Next"><Icon name="arrow" /></button>
+  </div>
+
+  <div class="infos">
+    {projects.map((p, i) => (
+      <div class:list={['info', { on: i === 0 }]}>
+        <div class="info-head">
+          <h3 data-i18n={p.titleKey}>{p.titleKey ? t(p.titleKey) : p.title}</h3>
+          {p.riwi && <img class="riwi" src={asset('img/riwi.webp')} alt="Riwi" loading="lazy" />}
+        </div>
+        <div class="info-body">
+          <p data-i18n={p.desc}>{t(p.desc)}</p>
+          <ul class="chips">
+            {p.tags.map((tag) => typeof tag === 'string' ? <li class="strong" data-i18n={tag}>{t(tag)}</li> : <li class="strong">{tag.text}</li>)}
+            {p.techs.map((x) => <li>{x}</li>)}
+          </ul>
+          <div class="actions">
+            <a class="btn btn-solid" href={p.url} target="_blank" rel="noopener noreferrer"><span data-i18n="view">{t('view')}</span><Icon name="external" /></a>
+            <button type="button" class="btn square preview-open" aria-label="Vista previa / Preview" title="Vista previa / Preview"><Icon name="eye" /></button>
+            {p.id === 'stockpro' && <a class="btn" href="#stockpro" data-i18n="view.demos">{t('view.demos')}</a>}
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <dialog id="preview" class="preview">
+    <div class="preview-bar">
+      <strong id="previewTitle"></strong>
+      <a class="btn" id="previewLink" target="_blank" rel="noopener noreferrer"><span data-i18n="ui.openSite">{t('ui.openSite')}</span><Icon name="external" /></a>
+      <button type="button" class="btn btn-solid square" id="previewClose" aria-label="Cerrar / Close"><Icon name="close" /></button>
+    </div>
+    <div class="preview-body">
+      <iframe id="previewFrame" title="Preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+      <img id="previewImg" alt="" />
+    </div>
+  </dialog>
+</section>

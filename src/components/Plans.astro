@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import { t, type Key } from '../data/i18n';
+const plans = [
+  { n: 1, price: '$600.000', subject: 'Landing / Web Esencial' },
+  { n: 2, price: '$1.200.000', subject: 'Web + Backend / Panel' },
+  { n: 3, price: '$2.000.000', subject: 'Sistema Full Stack Pro' },
+];
+const k = (s: string) => s as Key;
+---
+<section id="planes" class="section">
+  <header class="head">
+    <h2 class="title reveal" data-i18n="plans.title">{t('plans.title')}</h2>
+    <p class="lead" data-i18n="plans.sub">{t('plans.sub')}</p>
+  </header>
+  <div class="plans">
+    {plans.map(({ n, price, subject }) => (
+      <article class:list={['plan', 'reveal', { featured: n === 2 }]}>
+        <p class="tier"><span data-i18n={`plans.p${n}.tier`}>{t(k(`plans.p${n}.tier`))}</span>{n === 2 && <b data-i18n="plans.popular">{t('plans.popular')}</b>}</p>
+        <h3 data-i18n={`plans.p${n}.title`}>{t(k(`plans.p${n}.title`))}</h3>
+        <p data-i18n={`plans.p${n}.desc`}>{t(k(`plans.p${n}.desc`))}</p>
+        <p class="price"><strong>{price}</strong> COP</p>
+        <ul class="checks">{[1, 2, 3, 4, 5].map((f) => <li><Icon name="check" /><span data-i18n={`plans.p${n}.f${f}`}>{t(k(`plans.p${n}.f${f}`))}</span></li>)}</ul>
+        <a class="btn btn-solid" href={`mailto:ivandavidmejiamendez@gmail.com?subject=${encodeURIComponent(`Solicitud de plan: ${subject}`)}`}><span data-i18n="plans.cta">{t('plans.cta')}</span><Icon name="arrow" /></a>
+      </article>
+    ))}
+  </div>
+</section>

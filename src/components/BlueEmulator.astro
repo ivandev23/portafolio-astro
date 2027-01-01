@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../data/i18n';
+import { asset } from '../data/url';
+const features = ['blue.f1', 'blue.f2', 'blue.f3', 'blue.f4'] as const;
+---
+<section id="blueemulator" class="section blue">
+  <div class="blue-copy reveal">
+    <h2 class="title">BlueEmulator</h2>
+    <p class="lead" data-i18n="blue.sub">{t('blue.sub')}</p>
+    <p class="muted" data-i18n="blue.desc">{t('blue.desc')}</p>
+    <ul class="checks">{features.map((k) => <li><Icon name="check" /><span data-i18n={k}>{t(k)}</span></li>)}</ul>
+    <ul class="chips"><li>PSP Emulator</li><li>PPSSPP</li><li>ISO, CSO, CHD</li><li>Windows, Linux</li></ul>
+    <a class="btn btn-solid magnetic" href="https://blue-emulator-web-site.vercel.app" target="_blank" rel="noopener noreferrer"><span data-i18n="blue.cta">{t('blue.cta')}</span><Icon name="external" /></a>
+    <figure class="blue-shot"><img src={asset('img/blue-bg.webp')} alt="Página de descarga de BlueEmulator" loading="lazy" /></figure>
+  </div>
+  <div class="turntable reveal">
+    <div class="disc-area">
+      <canvas id="viz" width="640" height="640" aria-hidden="true"></canvas>
+      <button id="disc" class="disc" type="button" aria-pressed="false" aria-label={t('blue.discAria')} data-i18n-label="blue.discAria">
+        <span class="disc-art" id="discArt"><img src={asset('img/disco.webp')} alt="" draggable="false" loading="lazy" /></span>
+        <span class="disc-sheen" aria-hidden="true"></span>
+        <span class="disc-hub" aria-hidden="true"></span>
+      </button>
+    </div>
+    <p class="disc-status" id="discStatus" aria-live="polite" data-i18n="blue.discIdle">{t('blue.discIdle')}</p>
+    <audio id="audio" src={asset('music/disco.mp3')} preload="none" loop></audio>
+  </div>
+</section>

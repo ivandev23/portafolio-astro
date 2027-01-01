@@ -1,0 +1,29 @@
+---
+import { t } from '../data/i18n';
+import { groups } from '../data/tech';
+const all = groups.flatMap((g) => g.items);
+---
+<section id="tech" class="section">
+  <header class="head">
+    <h2 class="title reveal" data-i18n="tech.title">{t('tech.title')}</h2>
+    <p class="lead" data-i18n="tech.sub">{t('tech.sub')}</p>
+  </header>
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marquee">{[...all, ...all].map((i) => <span>{i.name}</span>)}</div>
+  </div>
+  <p class="tip" id="tip" aria-live="polite" data-i18n="tip.cs">{t('tip.cs')}</p>
+  {groups.map((g) => (
+    <div class="group reveal">
+      <h3 data-i18n={g.label}>{t(g.label)}</h3>
+      <ul class="tiles">
+        {g.items.map((i) => (
+          <li class="tile" tabindex="0" data-tip={i.tip}>
+            <span class="fill" aria-hidden="true"></span>
+            {i.path ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d={i.path} /></svg> : <b aria-hidden="true">{i.mono}</b>}
+            <span>{i.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</section>

@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../data/i18n';
+import { asset } from '../data/url';
+const demos = ['panel', 'crear', 'masivo', 'importar', 'buscar', 'perfil', 'tema'] as const;
+const highlights = [['0', 'sp.h1'], ['.xlsx', 'sp.h2'], ['SHA-256', 'sp.h3'], ['5', 'sp.h4']] as const;
+---
+<section id="stockpro" class="section">
+  <header class="head">
+    <h2 class="title reveal" data-i18n="sp.title">{t('sp.title')}</h2>
+    <p class="lead" data-i18n="sp.sub">{t('sp.sub')}</p>
+  </header>
+  <div class="sp reveal">
+    <div class="sp-tabs" role="tablist" aria-label={t('sp.tabsAria')} data-i18n-label="sp.tabsAria">
+      {demos.map((d, i) => (
+        <button type="button" role="tab" class="sp-tab" data-demo={asset(`demos/${d}.svg`)} aria-selected={i === 0 ? 'true' : 'false'}>
+          <strong data-i18n={`sp.t${i + 1}`}>{t(`sp.t${(i + 1) as 1}`)}</strong>
+          <small data-i18n={`sp.d${i + 1}`}>{t(`sp.d${(i + 1) as 1}`)}</small>
+          <i aria-hidden="true"></i>
+        </button>
+      ))}
+    </div>
+    <div>
+      <div class="sp-demo" id="spDemo" role="tabpanel"></div>
+      <div class="sp-foot">
+        <span class="muted" data-i18n="sp.hint">{t('sp.hint')}</span>
+        <button type="button" class="btn" id="spPlay"><Icon name="pause" class="i-pause" /><Icon name="play" class="i-play" /><span data-i18n="sp.pause">{t('sp.pause')}</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="stats">
+    {highlights.map(([v, k]) => <div class="stat reveal invert-hover"><strong>{v}</strong><span data-i18n={k}>{t(k)}</span></div>)}
+  </div>
+  <a class="btn btn-solid magnetic" href="https://inventario-project-chi.vercel.app/" target="_blank" rel="noopener noreferrer"><span data-i18n="sp.cta">{t('sp.cta')}</span><Icon name="external" /></a>
+</section>

@@ -1,0 +1,23 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+import { t } from '../data/i18n';
+const icons: IconName[] = ['code', 'server', 'monitor', 'shield', 'plug', 'box'];
+---
+<section id="servicios" class="section">
+  <header class="head">
+    <h2 class="title reveal" data-i18n="services.title">{t('services.title')}</h2>
+    <p class="lead" data-i18n="services.sub">{t('services.sub')}</p>
+  </header>
+  <ul class="services">
+    {icons.map((icon, i) => {
+      const n = (i + 1) as 1;
+      return (
+        <li class="service reveal" tabindex="0">
+          <Icon name={icon} />
+          <h3 data-i18n={`s.t${n}`}>{t(`s.t${n}`)}</h3>
+          <p data-i18n={`s.d${n}`}>{t(`s.d${n}`)}</p>
+        </li>
+      );
+    })}
+  </ul>
+</section>

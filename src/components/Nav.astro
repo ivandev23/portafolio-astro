@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+import { t, type Key } from '../data/i18n';
+const links: [string, Key][] = [['inicio', 'nav.inicio'], ['sobre-mi', 'nav.sobre'], ['proyectos', 'nav.proyectos'], ['servicios', 'nav.servicios'], ['planes', 'nav.planes'], ['contacto', 'nav.contacto']];
+---
+<header class="nav">
+  <a class="brand" href="#inicio"><span class="brand-mark">π</span><span>Ivan Mejía</span></a>
+  <nav id="menu" class="nav-links">
+    {links.map(([id, key]) => <a href={`#${id}`} data-i18n={key}>{t(key)}</a>)}
+  </nav>
+  <div class="nav-tools">
+    <a class="tool tool-text formal" href="https://ivandev23.github.io/Portafolio/" data-i18n="nav.formal">{t('nav.formal')}</a>
+    <button class="tool tool-text" id="lang" type="button" aria-label={t('ui.lang')} data-i18n-label="ui.lang">EN</button>
+    <button class="tool fs" id="fs" type="button" aria-label={t('ui.fsEnter')} data-i18n-label="ui.fsEnter"><Icon name="expand" /></button>
+    <button class="tool tool-solid" id="theme" type="button" aria-label={t('ui.theme')} data-i18n-label="ui.theme"><Icon name="moon" class="moon" /><Icon name="sun" class="sun" /></button>
+    <button class="tool burger" id="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label={t('ui.menu')} data-i18n-label="ui.menu"><Icon name="menu" /></button>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
