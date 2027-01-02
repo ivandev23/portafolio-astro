@@ -5,6 +5,7 @@ type BotState = 'idle' | 'thinking' | 'idea' | 'sad';
 
 const THINK_MS = 2000;
 const CHAR_MS = 42;
+const IMAGE_DELAY_MS = 1000;
 const MAX_FAQ_USES = 3;
 
 const root = $('#chatbot');
@@ -35,6 +36,7 @@ const replySoundUrl = root.dataset.replySound!;
 let state: BotState = 'idle';
 let replyTimer = 0;
 let typingTimer = 0;
+let imageTimer = 0;
 let thinkingBubble: HTMLElement | null = null;
 let autoScroll = true;
 
@@ -307,12 +309,23 @@ function attachImage(el: HTMLElement, imageUrl: string, altText: string, titleTe
   scrollBottom();
 }
 
+function clearImageTimer(): void {
+  clearTimeout(imageTimer);
+  imageTimer = 0;
+}
+
 function addTypedBubble(key: string, imageUrl?: string, imageTitle = ''): void {
   stopTyping();
+  clearImageTimer();
   autoScroll = true;
   if (reduced) {
     const el = addBubble('bot', key, 'is-answer');
-    if (imageUrl) attachImage(el, imageUrl, tr(key), imageTitle || tr(key));
+    if (imageUrl) {
+      imageTimer = window.setTimeout(() => {
+        imageTimer = 0;
+        if (el.isConnected) attachImage(el, imageUrl, tr(key), imageTitle || tr(key));
+      }, IMAGE_DELAY_MS);
+    }
     return;
   }
 
@@ -326,7 +339,6 @@ function addTypedBubble(key: string, imageUrl?: string, imageTitle = ''): void {
   caret.setAttribute('aria-hidden', 'true');
   p.appendChild(caret);
   el.appendChild(p);
-  if (imageUrl) attachImage(el, imageUrl, text, imageTitle || text);
   messages.appendChild(el);
   scrollBottom(true);
 
@@ -339,6 +351,12 @@ function addTypedBubble(key: string, imageUrl?: string, imageTitle = ''): void {
     if (tIdx >= tokens.length) {
       caret.remove();
       typingTimer = 0;
+      if (imageUrl) {
+        imageTimer = window.setTimeout(() => {
+          imageTimer = 0;
+          if (el.isConnected) attachImage(el, imageUrl, text, imageTitle || text);
+        }, IMAGE_DELAY_MS);
+      }
       return;
     }
 
@@ -470,6 +488,7 @@ function setExpanded(expanded: boolean): void {
 function resetChat(): void {
   clearThinking();
   stopTyping();
+  clearImageTimer();
   autoScroll = true;
   faqButtons.forEach((btn) => {
     delete btn.dataset.uses;
@@ -488,6 +507,7 @@ function askFaq(btn: HTMLButtonElement): void {
   btn.dataset.uses = String(uses + 1);
   prepareSounds();
   stopTyping();
+  clearImageTimer();
   autoScroll = true;
   const qKey = btn.dataset.q!;
   const aKey = btn.dataset.a!;
