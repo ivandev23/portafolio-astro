@@ -1,6 +1,7 @@
 ---
 import { t } from '../data/i18n';
 import { groups } from '../data/tech';
+import { asset } from '../data/url';
 const all = groups.flatMap((g) => g.items);
 ---
 <section id="tech" class="section">
@@ -21,7 +22,16 @@ const all = groups.flatMap((g) => g.items);
             <span class="tile-clip" aria-hidden="true"><span class="fill"></span></span>
             {i.path ? <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d={i.path} /></svg> : <b aria-hidden="true">{i.mono}</b>}
             <span>{i.name}</span>
-            <span class="tile-tip" role="tooltip" data-i18n={i.tip}>{t(i.tip)}</span>
+            <span class="tile-tip" role="tooltip">
+              <img class="tile-creator-img" src={asset(i.creatorImg)} alt={i.creator} width="200" height="200" loading="lazy" decoding="async" />
+              <span class="tile-tip-body">
+                <span class="tile-creator-meta">
+                  <small data-i18n="tech.creator">{t('tech.creator')}</small>
+                  <strong>{i.creator}</strong>
+                </span>
+                <span class="tile-desc" data-i18n={i.tip}>{t(i.tip)}</span>
+              </span>
+            </span>
           </li>
         ))}
       </ul>

@@ -1,9 +1,22 @@
 import * as si from 'simple-icons';
 import type { Key } from './i18n';
 
-export interface Tech { name: string; tip: Key; path?: string; mono?: string }
+export interface Tech {
+  name: string;
+  tip: Key;
+  creator: string;
+  creatorImg: string;
+  path?: string;
+  mono?: string;
+}
 
-const icon = (name: string, tip: Key, i: { path: string }): Tech => ({ name, tip, path: i.path });
+const icon = (name: string, tip: Key, creator: string, creatorId: string, i: { path: string }): Tech => ({
+  name,
+  tip,
+  creator,
+  creatorImg: `img/creators/${creatorId}.webp`,
+  path: i.path,
+});
 
 const azurePath =
   'M12.6 2.5H8.9a1.1 1.1 0 0 0-1 .7L1.3 19.8a.7.7 0 0 0 .65 1H5.8L12.6 2.5Zm1.4 0-2.2 7.8 2.8 6.3-6.4 4.2h13.8a.7.7 0 0 0 .65-1L15 3.2a1.1 1.1 0 0 0-1-.7Z';
@@ -13,21 +26,34 @@ const dockerPath =
 
 export const groups: { label: Key; items: Tech[] }[] = [
   { label: 'tech.l1', items: [
-    { name: 'C#', tip: 'tip.cs', mono: 'C#' },
-    icon('.NET', 'tip.dotnet', si.siDotnet), icon('C++', 'tip.cpp', si.siCplusplus), icon('Python', 'tip.python', si.siPython),
-    icon('Node.js', 'tip.nodejs', si.siNodedotjs), icon('Next.js', 'tip.nextjs', si.siNextdotjs),
-    icon('TypeScript', 'tip.ts', si.siTypescript), icon('JavaScript', 'tip.js', si.siJavascript),
+    { name: 'C#', tip: 'tip.cs', creator: 'Anders Hejlsberg', creatorImg: 'img/creators/hejlsberg.webp', mono: 'C#' },
+    icon('.NET', 'tip.dotnet', 'Scott Guthrie', 'guthrie', si.siDotnet),
+    icon('C++', 'tip.cpp', 'Bjarne Stroustrup', 'stroustrup', si.siCplusplus),
+    icon('Python', 'tip.python', 'Guido van Rossum', 'vanrossum', si.siPython),
+    icon('Node.js', 'tip.nodejs', 'Ryan Dahl', 'dahl', si.siNodedotjs),
+    icon('Next.js', 'tip.nextjs', 'Guillermo Rauch', 'rauch', si.siNextdotjs),
+    icon('TypeScript', 'tip.ts', 'Anders Hejlsberg', 'hejlsberg', si.siTypescript),
+    icon('JavaScript', 'tip.js', 'Brendan Eich', 'eich', si.siJavascript),
   ] },
   { label: 'tech.l2', items: [
-    { name: 'Azure', tip: 'tip.azure', path: azurePath },
-    { name: 'Docker', tip: 'tip.docker', path: dockerPath },
-    icon('Ubuntu', 'tip.ubuntu', si.siUbuntu), icon('Linux', 'tip.linux', si.siLinux),
-    icon('Git', 'tip.git', si.siGit), icon('GitHub', 'tip.github', si.siGithub),
-    icon('PostgreSQL', 'tip.postgres', si.siPostgresql), icon('MySQL', 'tip.mysql', si.siMysql),
+    { name: 'Azure', tip: 'tip.azure', creator: 'Dave Cutler', creatorImg: 'img/creators/cutler.webp', path: azurePath },
+    { name: 'Docker', tip: 'tip.docker', creator: 'Solomon Hykes', creatorImg: 'img/creators/hykes.webp', path: dockerPath },
+    icon('Ubuntu', 'tip.ubuntu', 'Mark Shuttleworth', 'shuttleworth', si.siUbuntu),
+    icon('Linux', 'tip.linux', 'Linus Torvalds', 'torvalds', si.siLinux),
+    icon('Git', 'tip.git', 'Linus Torvalds', 'torvalds', si.siGit),
+    icon('GitHub', 'tip.github', 'Tom Preston-Werner', 'prestonwerner', si.siGithub),
+    icon('PostgreSQL', 'tip.postgres', 'Michael Stonebraker', 'stonebraker', si.siPostgresql),
+    icon('MySQL', 'tip.mysql', 'Michael Widenius', 'widenius', si.siMysql),
   ] },
   { label: 'tech.l3', items: [
-    icon('React', 'tip.react', si.siReact), icon('Angular', 'tip.angular', si.siAngular), icon('Astro', 'tip.astro', si.siAstro),
-    icon('HTML', 'tip.html', si.siHtml5), icon('CSS', 'tip.css', si.siCss), icon('Tailwind CSS', 'tip.tailwind', si.siTailwindcss),
-    icon('Bootstrap', 'tip.bootstrap', si.siBootstrap), icon('MongoDB', 'tip.mongodb', si.siMongodb), icon('SQLite', 'tip.sqlite', si.siSqlite),
+    icon('React', 'tip.react', 'Jordan Walke', 'walke', si.siReact),
+    icon('Angular', 'tip.angular', 'Miško Hevery', 'hevery', si.siAngular),
+    icon('Astro', 'tip.astro', 'Fred K. Schott', 'schott', si.siAstro),
+    icon('HTML', 'tip.html', 'Tim Berners-Lee', 'bernerslee', si.siHtml5),
+    icon('CSS', 'tip.css', 'Håkon Wium Lie', 'wiumlie', si.siCss),
+    icon('Tailwind CSS', 'tip.tailwind', 'Adam Wathan', 'wathan', si.siTailwindcss),
+    icon('Bootstrap', 'tip.bootstrap', 'Mark Otto', 'otto', si.siBootstrap),
+    icon('MongoDB', 'tip.mongodb', 'Eliot Horowitz', 'horowitz', si.siMongodb),
+    icon('SQLite', 'tip.sqlite', 'D. Richard Hipp', 'hipp', si.siSqlite),
   ] },
 ];

@@ -113,8 +113,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .tile svg { width: 32px; height: 32px; fill: currentColor; }
 .tile b { font-size: 1.7rem; line-height: 32px; font-stretch: 120%; }
 .fill { position: absolute; inset: 0; background: var(--fg); transform: translate(0, 101%); transition: transform .35s var(--ease); }
-.tile-tip { position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 30; width: max-content; max-width: min(240px, 72vw); padding: 8px 12px; background: var(--fg); color: var(--bg); font-size: .76rem; font-weight: 600; line-height: 1.35; text-align: left; pointer-events: none; opacity: 0; transform: translate(calc(-50% + var(--tip-x, 0px)), 6px); transition: opacity .2s var(--ease), transform .24s var(--ease); box-shadow: 0 10px 26px rgba(0, 0, 0, .24); }
+.tile-tip { position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 30; width: min(210px, 74vw); padding: 0; background: var(--fg); color: var(--bg); font-size: .76rem; font-weight: 600; line-height: 1.35; text-align: left; pointer-events: none; opacity: 0; transform: translate(calc(-50% + var(--tip-x, 0px)), 6px); transition: opacity .2s var(--ease), transform .24s var(--ease); box-shadow: 0 12px 28px rgba(0, 0, 0, .28); display: flex; flex-direction: column; }
 .tile-tip::after { content: ''; position: absolute; left: calc(50% - var(--tip-x, 0px)); top: 100%; width: 8px; height: 8px; background: var(--fg); transform: translate(-50%, -50%) rotate(45deg); }
+.tile-creator-img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 20%; border: 0; display: block; }
+.tile-tip-body { padding: 10px 12px 11px; display: flex; flex-direction: column; gap: 6px; }
+.tile-creator-meta { display: flex; flex-direction: column; min-width: 0; padding-bottom: 6px; border-bottom: 1px solid rgba(128, 128, 128, .35); }
+.tile-creator-meta small { font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .7; line-height: 1.1; }
+.tile-creator-meta strong { font-size: .84rem; font-weight: 800; line-height: 1.2; }
+.tile-desc { display: block; }
 .tile:hover, .tile:focus-visible { z-index: 20; color: var(--bg); }
 .tile:hover .tile-tip, .tile:focus-visible .tile-tip { opacity: 1; transform: translate(calc(-50% + var(--tip-x, 0px)), 0); }
 .tile:focus-visible .fill { transform: none !important; }
