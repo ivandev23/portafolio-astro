@@ -18,9 +18,10 @@ const all = groups.flatMap((g) => g.items);
       <ul class="tiles">
         {g.items.map((i) => (
           <li class="tile" tabindex="0" data-tip={i.tip}>
-            <span class="fill" aria-hidden="true"></span>
-            {i.path ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d={i.path} /></svg> : <b aria-hidden="true">{i.mono}</b>}
+            <span class="tile-clip" aria-hidden="true"><span class="fill"></span></span>
+            {i.path ? <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d={i.path} /></svg> : <b aria-hidden="true">{i.mono}</b>}
             <span>{i.name}</span>
+            <span class="tile-tip" role="tooltip" data-i18n={i.tip}>{t(i.tip)}</span>
           </li>
         ))}
       </ul>

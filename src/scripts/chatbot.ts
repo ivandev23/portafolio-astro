@@ -5,6 +5,7 @@ type BotState = 'idle' | 'thinking' | 'idea' | 'sad';
 
 const THINK_MS = 2000;
 const CHAR_MS = 42;
+const MAX_FAQ_USES = 3;
 
 const root = $('#chatbot');
 const toggle = $<HTMLButtonElement>('#cbToggle');
@@ -13,12 +14,17 @@ const closeBtn = $<HTMLButtonElement>('#cbClose');
 const expandBtn = $<HTMLButtonElement>('#cbExpand');
 const resetBtn = $<HTMLButtonElement>('#cbReset');
 const messages = $('#cbMessages');
+const leftCol = $('.cb-left');
+const faqsBox = $('#cbFaqs');
+const faqResize = $('#cbFaqResize');
+const faqList = $('#cbFaqList');
 const faqButtons = $$<HTMLButtonElement>('.cb-faq-btn');
 const badge = $('#cbBadge');
 const stageLabel = $('#cbStageLabel');
 const progress = $('#cbProgress');
 const burst = $('#cbBurst');
 const lightbox = $<HTMLDialogElement>('#cbLightbox');
+const lightboxWrap = $('.cb-lightbox-wrap', lightbox);
 const lightboxImg = $<HTMLImageElement>('#cbLightboxImg');
 const lightboxTitle = $('#cbLightboxTitle');
 const lightboxClose = $<HTMLButtonElement>('#cbLightboxClose');
@@ -129,7 +135,9 @@ function setState(next: BotState): void {
 
 function setBusy(busy: boolean, activeBtn?: HTMLButtonElement): void {
   faqButtons.forEach((btn) => {
-    btn.disabled = busy;
+    const locked = Number(btn.dataset.uses || 0) >= MAX_FAQ_USES;
+    btn.classList.toggle('is-locked', locked && !(busy && btn === activeBtn));
+    btn.disabled = busy || locked;
     btn.classList.toggle('is-active', busy && btn === activeBtn);
   });
 }
@@ -149,12 +157,92 @@ messages.addEventListener('scroll', () => {
   autoScroll = isNearBottom();
 }, { passive: true });
 
+let zoomScale = 1;
+let panX = 0;
+let panY = 0;
+let panDrag: { startX: number; startY: number; baseX: number; baseY: number } | null = null;
+let lightboxBaseTitle = '';
+
+function applyLightboxZoom(): void {
+  const maxX = ((zoomScale - 1) * lightboxWrap.clientWidth) / 2;
+  const maxY = ((zoomScale - 1) * lightboxWrap.clientHeight) / 2;
+  panX = Math.max(-maxX, Math.min(maxX, panX));
+  panY = Math.max(-maxY, Math.min(maxY, panY));
+  lightboxImg.style.transform = `translate3d(${panX}px,${panY}px,0) scale(${zoomScale})`;
+  lightboxWrap.classList.toggle('is-zoomed', zoomScale > 1.01);
+  lightboxTitle.textContent = zoomScale > 1.01 ? `${lightboxBaseTitle} · ${zoomScale.toFixed(1)}×` : lightboxBaseTitle;
+}
+
+function resetLightboxZoom(): void {
+  zoomScale = 1;
+  panX = 0;
+  panY = 0;
+  panDrag = null;
+  lightboxWrap.classList.remove('is-dragging');
+  applyLightboxZoom();
+}
+
 function openLightbox(imageUrl: string, altText: string, titleText: string): void {
-  lightboxTitle.textContent = titleText;
+  lightboxBaseTitle = titleText;
   lightboxImg.src = imageUrl;
   lightboxImg.alt = altText;
+  resetLightboxZoom();
   lightbox.showModal();
 }
+
+lightboxWrap.addEventListener(
+  'wheel',
+  (e) => {
+    e.preventDefault();
+    const rect = lightboxWrap.getBoundingClientRect();
+    const prev = zoomScale;
+    const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    const next = Math.max(1, Math.min(4, prev * factor));
+    zoomScale = next < 1.03 ? 1 : next;
+    if (zoomScale === 1) {
+      panX = 0;
+      panY = 0;
+    } else {
+      const ox = e.clientX - (rect.left + rect.width / 2);
+      const oy = e.clientY - (rect.top + rect.height / 2);
+      const ratio = zoomScale / prev;
+      panX = ox - (ox - panX) * ratio;
+      panY = oy - (oy - panY) * ratio;
+    }
+    applyLightboxZoom();
+  },
+  { passive: false },
+);
+
+lightboxWrap.addEventListener('pointerdown', (e) => {
+  if (zoomScale <= 1 || (e.target as Element).closest('button')) return;
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
+  panDrag = { startX: e.clientX, startY: e.clientY, baseX: panX, baseY: panY };
+  lightboxWrap.classList.add('is-dragging');
+  lightboxWrap.setPointerCapture(e.pointerId);
+});
+lightboxWrap.addEventListener('pointermove', (e) => {
+  if (!panDrag) return;
+  panX = panDrag.baseX + (e.clientX - panDrag.startX);
+  panY = panDrag.baseY + (e.clientY - panDrag.startY);
+  applyLightboxZoom();
+});
+const endPanDrag = () => {
+  if (!panDrag) return;
+  panDrag = null;
+  lightboxWrap.classList.remove('is-dragging');
+};
+lightboxWrap.addEventListener('pointerup', endPanDrag);
+lightboxWrap.addEventListener('pointercancel', endPanDrag);
+lightboxWrap.addEventListener('dblclick', (e) => {
+  if ((e.target as Element).closest('button')) return;
+  if (zoomScale > 1.01) resetLightboxZoom();
+  else {
+    zoomScale = 2;
+    applyLightboxZoom();
+  }
+});
+lightbox.addEventListener('close', resetLightboxZoom);
 
 function addBubble(kind: 'user' | 'bot', key: string, extraClass = ''): HTMLElement {
   const el = document.createElement('div');
@@ -331,6 +419,42 @@ function setOpen(open: boolean): void {
   if (open) prepareSounds();
 }
 
+function clampFaqHeight(nextH: number): number {
+  const maxH = Math.max(70, leftCol.clientHeight - 110);
+  return Math.max(0, Math.min(maxH, Math.round(nextH)));
+}
+
+function setFaqHeight(nextH: number): void {
+  faqsBox.style.setProperty('--cb-faq-h', `${clampFaqHeight(nextH)}px`);
+}
+
+let faqDrag: { startY: number; startH: number } | null = null;
+faqResize.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
+  e.preventDefault();
+  faqDrag = { startY: e.clientY, startH: faqList.getBoundingClientRect().height };
+  root.classList.add('resizing');
+  faqResize.setPointerCapture(e.pointerId);
+});
+faqResize.addEventListener('pointermove', (e) => {
+  if (!faqDrag) return;
+  setFaqHeight(faqDrag.startH + (faqDrag.startY - e.clientY));
+});
+const endFaqDrag = () => {
+  if (!faqDrag) return;
+  faqDrag = null;
+  root.classList.remove('resizing');
+};
+faqResize.addEventListener('pointerup', endFaqDrag);
+faqResize.addEventListener('pointercancel', endFaqDrag);
+faqResize.addEventListener('dblclick', () => faqsBox.style.removeProperty('--cb-faq-h'));
+faqResize.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  const delta = e.key === 'ArrowUp' ? 24 : -24;
+  setFaqHeight(faqList.getBoundingClientRect().height + delta);
+});
+
 function setExpanded(expanded: boolean): void {
   root.classList.toggle('expanded', expanded);
   expandBtn.setAttribute('aria-pressed', String(expanded));
@@ -338,12 +462,19 @@ function setExpanded(expanded: boolean): void {
   expandBtn.setAttribute('aria-label', tr(key));
   expandBtn.title = tr(key);
   expandBtn.dataset.i18nLabel = key;
+  if (faqsBox.style.getPropertyValue('--cb-faq-h')) {
+    requestAnimationFrame(() => setFaqHeight(faqList.getBoundingClientRect().height));
+  }
 }
 
 function resetChat(): void {
   clearThinking();
   stopTyping();
   autoScroll = true;
+  faqButtons.forEach((btn) => {
+    delete btn.dataset.uses;
+    btn.classList.remove('is-locked');
+  });
   setBusy(false);
   messages.replaceChildren();
   addBubble('bot', 'bot.welcome');
@@ -352,6 +483,9 @@ function resetChat(): void {
 
 function askFaq(btn: HTMLButtonElement): void {
   if (replyTimer) return;
+  const uses = Number(btn.dataset.uses || 0);
+  if (uses >= MAX_FAQ_USES) return;
+  btn.dataset.uses = String(uses + 1);
   prepareSounds();
   stopTyping();
   autoScroll = true;

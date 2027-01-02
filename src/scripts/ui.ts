@@ -143,9 +143,15 @@ const edge = (el: HTMLElement, e: PointerEvent) => {
 };
 $$('.tile').forEach((tile) => {
   const fill = $('.fill', tile);
+  const bubble = $('.tile-tip', tile);
   const describe = () => {
     tip.dataset.i18n = tile.dataset.tip;
     tip.textContent = tr(tile.dataset.tip!);
+    bubble.style.setProperty('--tip-x', '0px');
+    const r = bubble.getBoundingClientRect();
+    const pad = 12;
+    const shift = r.left < pad ? pad - r.left : r.right > innerWidth - pad ? innerWidth - pad - r.right : 0;
+    if (shift) bubble.style.setProperty('--tip-x', `${Math.round(shift)}px`);
   };
   tile.addEventListener('focus', describe);
   tile.addEventListener('click', describe);
@@ -183,7 +189,7 @@ if (fine && !reduced) {
     if (!raf) raf = requestAnimationFrame(paintCursor);
   }, { passive: true });
   addEventListener('pointerover', (e) => {
-    cursor.classList.toggle('hot', !!(e.target as Element).closest('a,button,.tile,.service,.s3d,.disc,[role="button"],summary,input'));
+    cursor.classList.toggle('hot', !!(e.target as Element).closest('a,button:not(:disabled),.tile,.service,.s3d,.disc,[role="button"],[role="separator"],summary,input'));
   }, { passive: true });
   addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'touch') return;

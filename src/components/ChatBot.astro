@@ -102,7 +102,16 @@ const faqs = [
           </div>
         </div>
 
-        <div class="cb-faqs">
+        <div class="cb-faqs" id="cbFaqs">
+          <div
+            class="cb-faqs-resize"
+            id="cbFaqResize"
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label={t('bot.resizeFaqs')}
+            data-i18n-label="bot.resizeFaqs"
+            tabindex="0"
+          ><span></span></div>
           <p class="cb-faqs-title" data-i18n="bot.faqsTitle">{t('bot.faqsTitle')}</p>
           <div class="cb-faq-list" id="cbFaqList">
             {faqs.map((item) => (
@@ -115,7 +124,11 @@ const faqs = [
                 data-image={'image' in item ? item.image : undefined}
               >
                 <span data-i18n={item.q}>{t(item.q)}</span>
-                <Icon name="arrow" />
+                <Icon name="arrow" class="cb-faq-arrow" />
+                <svg class="i cb-faq-lock" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="11" width="16" height="10" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
               </button>
             ))}
           </div>
@@ -160,20 +173,18 @@ const faqs = [
   </section>
 
   <dialog class="cb-lightbox" id="cbLightbox">
-    <div class="cb-lightbox-bar">
-      <strong id="cbLightboxTitle"></strong>
+    <div class="cb-lightbox-wrap">
       <button
         type="button"
-        class="cb-ctrl"
+        class="cb-ctrl cb-lightbox-close"
         id="cbLightboxClose"
         aria-label={t('bot.closePreview')}
         data-i18n-label="bot.closePreview"
       >
         <Icon name="close" />
       </button>
-    </div>
-    <div class="cb-lightbox-body">
-      <img id="cbLightboxImg" alt="" />
+      <img id="cbLightboxImg" alt="" draggable="false" />
+      <p class="cb-lightbox-cap" id="cbLightboxTitle"></p>
     </div>
   </dialog>
 </aside>
