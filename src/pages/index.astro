@@ -10,6 +10,7 @@ import StockPro from '../components/StockPro.astro';
 import Services from '../components/Services.astro';
 import Plans from '../components/Plans.astro';
 import Contact from '../components/Contact.astro';
+import ChatBot from '../components/ChatBot.astro';
 ---
 <Layout>
   <Nav />
@@ -24,11 +25,24 @@ import Contact from '../components/Contact.astro';
     <Plans />
     <Contact />
   </main>
-  <div class="cursor" aria-hidden="true"></div>
+  <ChatBot />
+  <div class="cursor" aria-hidden="true">
+    <svg viewBox="0 0 48 48" width="48" height="48">
+      <g class="c-corners">
+        <path d="M8 15V8h7M33 8h7v7M40 33v7h-7M15 40H8v-7" />
+      </g>
+      <rect class="c-arm c-n" x="23" y="10" width="2" height="8" />
+      <rect class="c-arm c-s" x="23" y="30" width="2" height="8" />
+      <rect class="c-arm c-w" x="10" y="23" width="8" height="2" />
+      <rect class="c-arm c-e" x="30" y="23" width="8" height="2" />
+      <rect class="c-dot" x="23" y="23" width="2" height="2" />
+    </svg>
+  </div>
   <script>
     import '../scripts/ui';
     import '../scripts/slider3d';
     import '../scripts/disc';
     import '../scripts/stockpro';
+    import '../scripts/chatbot';
   </script>
 </Layout>

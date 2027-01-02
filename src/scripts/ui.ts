@@ -164,24 +164,35 @@ $$('.tile').forEach((tile) => {
 });
 
 if (fine && !reduced) {
-  // Cursor cuadrado que invierte colores
+  // Mira táctica que invierte colores
   const cursor = $('.cursor');
-  let mx = -100, my = -100, cx = -100, cy = -100, moving = 0;
-  const follow = () => {
-    cx += (mx - cx) * 0.5;
-    cy += (my - cy) * 0.5;
-    const done = Math.abs(mx - cx) + Math.abs(my - cy) < 0.2;
-    cursor.style.transform = `translate3d(${cx}px,${cy}px,0)`;
-    moving = done ? 0 : requestAnimationFrame(follow);
+  root.classList.add('has-cursor');
+  let mx = -100, my = -100, raf = 0, fireTimer = 0;
+  const paintCursor = () => {
+    raf = 0;
+    cursor.style.transform = `translate3d(${mx}px,${my}px,0)`;
   };
   addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') {
+      cursor.classList.remove('on');
+      return;
+    }
     mx = e.clientX;
     my = e.clientY;
-    if (!moving) moving = requestAnimationFrame(follow);
+    cursor.classList.add('on');
+    if (!raf) raf = requestAnimationFrame(paintCursor);
   }, { passive: true });
   addEventListener('pointerover', (e) => {
-    cursor.classList.toggle('hot', !!(e.target as Element).closest('a,button,.tile,.service,.s3d,.disc'));
+    cursor.classList.toggle('hot', !!(e.target as Element).closest('a,button,.tile,.service,.s3d,.disc,[role="button"],summary,input'));
   }, { passive: true });
+  addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return;
+    clearTimeout(fireTimer);
+    cursor.classList.add('fire');
+    fireTimer = window.setTimeout(() => cursor.classList.remove('fire'), 110);
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => cursor.classList.remove('on'));
+  addEventListener('blur', () => cursor.classList.remove('on'));
 
   $$('.magnetic').forEach((b) => {
     b.addEventListener('pointermove', (e) => {
